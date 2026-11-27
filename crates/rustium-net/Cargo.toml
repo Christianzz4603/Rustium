@@ -1,0 +1,11 @@
+[package]
+name = "rustium-net"
+description = "Networking for the Rustium engine: SOCKS5 client with Tor-style stream isolation (no HTTP yet)"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

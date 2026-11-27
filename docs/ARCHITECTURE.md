@@ -40,6 +40,8 @@ painting; style knows nothing about layout.
 | `rustium-common` | `Atom` (static or ref-counted string), `Span`, `Diagnostic`/`Severity` | none |
 | `rustium-dom` | Arena DOM: nodes, tree edits, attributes, traversal, simple queries, mutation records, serialization | common |
 | `rustium-html` | Tokenizer, character references, tree builder, document and fragment parsing | common, dom |
+| `rustium-net` | SOCKS5 client with Tor-style stream isolation; no HTTP, TLS or resolver yet | none |
+| `rustium-privacy` | Fingerprint-reduction policy and pure helper functions; see `docs/PRIVACY.md` | none |
 | `rustium-core` | Facade for embedders (`Document::parse`); re-exports subsystem crates | common, dom, html |
 
 ### Planned (created only when the first real code lands)
@@ -54,7 +56,7 @@ painting; style knows nothing about layout.
 | `rustium-renderer` | 4 | Software rasterizer behind a `Renderer` trait |
 | `rustium-images` | 4 | Image decoding |
 | `rustium-gpu` | 5 | wgpu-based renderer implementing the same trait |
-| `rustium-net` | 6 | URL, HTTP/1.1+2, TLS (rustls), cache, resource loader |
+| `rustium-net` | 6 | Exists with the SOCKS5 client only; planned: URL, HTTP/1.1+2, TLS (rustls), cache, resource loader |
 | `rustium-js` | 7 | Lexer, parser, AST, bytecode, interpreter, GC, builtins |
 | `rustium-storage`, `rustium-security`, `rustium-wasm`, `rustium-extensions` | 6-8 | Created when there is code to put in them |
 
@@ -100,6 +102,7 @@ to avoid empty crates (brief section 3).
 | D6 | Renderer trait boundary between display list and backends | Open: Phase 4 |
 | D7 | Async runtime for networking (Tokio) and TLS (rustls) | Open: Phase 6 |
 | D8 | WebAssembly runtime (Wasmtime evaluation) | Open: Phase 8. Note Wasmtime is a large mostly-non-Rust-owned dependency; evaluate against the "no outsourced core functionality" rule |
+| D10-D12 | Tor connectivity, extension API surface, single network path | See `docs/PRIVACY.md` |
 | D9 | Stable embedder API shape for Axylum | Open: after Phase 4; `rustium-core` is unstable until then |
 
 ## 7. Known limitations (HTML/DOM)
@@ -115,7 +118,7 @@ Each is reported at runtime as an `Unsupported` diagnostic where practical.
 - NUL in data state is dropped (the spec emits it and the tree builder ignores it; the visible result is the same).
 - Serializer escapes all text, including inside `<script>`/`<style>`; it is a debug aid, not the spec's fragment serialization algorithm.
 - DOM events, live collections, namespaces, shadow DOM, node reclamation: not implemented.
-- Measured against the WPT html5lib tree-construction vectors: 1430 of 1891 run pass (75.6%), 67 skipped; the html5lib tokenizer vectors pass 6951 of 6980 run (99.6%), 66 skipped. This is a measurement, not a compliance claim; see `docs/CONFORMANCE.md` for the failing areas. Correctness evidence also includes 147 hand-written tests and a seeded fuzz test that checks tree invariants.
+- Measured against the WPT html5lib tree-construction vectors: 1430 of 1891 run pass (75.6%), 67 skipped; the html5lib tokenizer vectors pass 6951 of 6980 run (99.6%), 66 skipped. This is a measurement, not a compliance claim; see `docs/CONFORMANCE.md` for the failing areas. Correctness evidence also includes 166 hand-written tests and a seeded fuzz test that checks tree invariants.
 
 ## 8. Testing strategy
 

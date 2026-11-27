@@ -56,6 +56,8 @@ The engine currently has no third-party dependencies.
 | `crates/rustium-html` | Tokenizer and tree builder |
 | `crates/rustium-css` | CSS tokenizer and component values (rule parser not started) |
 | `crates/rustium-core` | Public facade for embedders (API unstable) |
+| `crates/rustium-net` | SOCKS5 client for Tor (no HTTP yet) |
+| `crates/rustium-privacy` | Fingerprint-reduction policy (mostly not enforced yet; see docs/PRIVACY.md) |
 | `tools/html5lib-runner` | Runs html5lib tree-construction vectors and reports pass rates |
 | `tools/tokenizer-runner` | Runs html5lib tokenizer vectors and reports pass rates |
 | `tools/css-runner` | Runs css-parsing-tests vectors (component values) and reports pass rates |
