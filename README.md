@@ -16,7 +16,7 @@ What works today:
 - HTML tree builder with misnested-markup recovery (adoption agency algorithm, implied end tags)
 - Document and fragment parsing
 - Arena-backed DOM with tree mutation, attributes, traversal, simple queries, mutation records, serialization
-- CSS tokenizer (CSS Syntax Level 3 tokenization, with spec parse errors recorded); plus component values (blocks and functions); no rules, declarations or selectors yet
+- CSS tokenizer (CSS Syntax Level 3 tokenization, with spec parse errors recorded); plus component values and a generic rule/declaration parser; no selectors or property values yet
 - Parse diagnostics: every recovered error and every unsupported construct is reported, never silently dropped
 
 What does **not** exist yet: a CSS parser, selectors, style, layout, painting, networking, JavaScript,
@@ -54,13 +54,13 @@ The engine currently has no third-party dependencies.
 | `crates/rustium-common` | Shared types: `Atom`, `Span`, `Diagnostic` |
 | `crates/rustium-dom` | Arena DOM |
 | `crates/rustium-html` | Tokenizer and tree builder |
-| `crates/rustium-css` | CSS tokenizer and component values (rule parser not started) |
+| `crates/rustium-css` | CSS tokenizer, component values, rule and declaration parser (no selectors or values yet) |
 | `crates/rustium-core` | Public facade for embedders (API unstable) |
 | `crates/rustium-net` | SOCKS5 client for Tor (no HTTP yet) |
 | `crates/rustium-privacy` | Fingerprint-reduction policy (mostly not enforced yet; see docs/PRIVACY.md) |
 | `tools/html5lib-runner` | Runs html5lib tree-construction vectors and reports pass rates |
 | `tools/tokenizer-runner` | Runs html5lib tokenizer vectors and reports pass rates |
-| `tools/css-runner` | Runs css-parsing-tests vectors (component values) and reports pass rates |
+| `tools/css-runner` | Runs css-parsing-tests vectors (component values, declarations, rules) and reports pass rates |
 | `benchmarks/` | Parse benchmark |
 | `docs/` | Architecture, conformance, roadmap, security, conventions |
 

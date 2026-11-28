@@ -7,7 +7,9 @@
 //!
 //! Use the debug profile (release is `panic = "abort"`).
 //!
-//! Supported files: `component_value_list.json`.
+//! Supported files: `component_value_list.json`, `one_component_value.json`,
+//! `declaration_list.json`, `one_declaration.json`, `rule_list.json`,
+//! `stylesheet.json`, `one_rule.json`.
 //!
 //! Reporting rules (nothing is hidden):
 //! - A differing result, or a panic, is a **failure**.
@@ -32,7 +34,12 @@ use std::path::PathBuf;
 mod json;
 use json::{Json, JsonParser};
 
-use rustium_css::{parse_component_value_list, BlockKind, ComponentValue, NumericKind, Token};
+use rustium_css::{
+    parse_component_value_list, parse_declaration_list, parse_one_component_value,
+    parse_one_declaration, parse_one_rule, parse_rule_list, parse_stylesheet, AtRule, BlockKind,
+    ComponentValue, Declaration, DeclarationItem, NumericKind, ParseError, QualifiedRule, Rule,
+    Token,
+};
 
 fn s(x: &str) -> Json {
     Json::Str(x.to_string())
@@ -178,6 +185,121 @@ fn skip_reason(j: &Json) -> Option<&'static str> {
     }
 }
 
+fn values(v: &[ComponentValue]) -> Json {
+    Json::Arr(v.iter().map(value).collect())
+}
+
+fn error(e: ParseError) -> Json {
+    Json::Arr(vec![
+        s("error"),
+        s(match e {
+            ParseError::Empty => "empty",
+            ParseError::Invalid => "invalid",
+            ParseError::ExtraInput => "extra-input",
+        }),
+    ])
+}
+
+fn declaration(d: &Declaration) -> Json {
+    Json::Arr(vec![
+        s("declaration"),
+        s(&d.name),
+        values(&d.value),
+        Json::Bool(d.important),
+    ])
+}
+
+fn at_rule(r: &AtRule) -> Json {
+    Json::Arr(vec![
+        s("at-rule"),
+        s(&r.name),
+        values(&r.prelude),
+        r.block.as_deref().map_or(Json::Null, values),
+    ])
+}
+
+fn qualified(r: &QualifiedRule) -> Json {
+    Json::Arr(vec![
+        s("qualified rule"),
+        values(&r.prelude),
+        values(&r.block),
+    ])
+}
+
+fn rule(r: &Rule) -> Json {
+    match r {
+        Rule::At(a) => at_rule(a),
+        Rule::Qualified(q) => qualified(q),
+    }
+}
+
+fn or_error<T>(r: Result<T, ParseError>, f: impl Fn(&T) -> Json) -> Json {
+    match r {
+        Ok(x) => f(&x),
+        Err(e) => error(e),
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    ComponentList,
+    OneComponent,
+    DeclarationList,
+    OneDeclaration,
+    RuleList,
+    Stylesheet,
+    OneRule,
+}
+
+const FILES: [(&str, Mode); 7] = [
+    ("component_value_list.json", Mode::ComponentList),
+    ("one_component_value.json", Mode::OneComponent),
+    ("declaration_list.json", Mode::DeclarationList),
+    ("one_declaration.json", Mode::OneDeclaration),
+    ("rule_list.json", Mode::RuleList),
+    ("stylesheet.json", Mode::Stylesheet),
+    ("one_rule.json", Mode::OneRule),
+];
+
+/// The result for `input`, in the shape of the vectors' expected JSON, plus
+/// the counted `eof-in-string` / `eof-in-url` errors (component lists only).
+fn actual(mode: Mode, input: &str) -> (Json, BTreeMap<String, usize>) {
+    let mut errs = BTreeMap::new();
+    let j = match mode {
+        Mode::ComponentList => {
+            let p = parse_component_value_list(input);
+            for e in &p.errors {
+                if e.starts_with("eof-in-string") || e.starts_with("eof-in-url") {
+                    *errs.entry(e.to_string()).or_default() += 1;
+                }
+            }
+            values(&p.values)
+        }
+        Mode::OneComponent => or_error(parse_one_component_value(input), value),
+        Mode::DeclarationList => Json::Arr(
+            parse_declaration_list(input)
+                .iter()
+                .map(|i| match i {
+                    Ok(DeclarationItem::Declaration(d)) => declaration(d),
+                    Ok(DeclarationItem::At(a)) => at_rule(a),
+                    Err(e) => error(*e),
+                })
+                .collect(),
+        ),
+        Mode::OneDeclaration => or_error(parse_one_declaration(input), declaration),
+        Mode::RuleList | Mode::Stylesheet => {
+            let l = if mode == Mode::RuleList {
+                parse_rule_list(input)
+            } else {
+                parse_stylesheet(input)
+            };
+            Json::Arr(l.iter().map(|r| or_error(r.clone(), rule)).collect())
+        }
+        Mode::OneRule => or_error(parse_one_rule(input), rule),
+    };
+    (j, errs)
+}
+
 #[derive(Default)]
 struct Tally {
     run: usize,
@@ -202,8 +324,8 @@ fn main() {
         std::process::exit(2);
     };
     std::panic::set_hook(Box::new(|_| {}));
-    let mut tally = Tally::default();
-    for name in ["component_value_list.json"] {
+    let mut total = Tally::default();
+    for (name, mode) in FILES {
         if only.as_deref().is_some_and(|o| o != name) {
             continue;
         }
@@ -222,40 +344,26 @@ fn main() {
                 std::process::exit(2);
             }
         };
-        let items = doc.as_arr().unwrap_or(&[]);
-        for (n, pair) in items.chunks(2).enumerate() {
+        let mut t = Tally::default();
+        for (n, pair) in doc.as_arr().unwrap_or(&[]).chunks(2).enumerate() {
             let [input, expected] = pair else { continue };
-            let (Some(input), Some(expected)) = (input.as_str(), expected.as_arr()) else {
+            let Some(input) = input.as_str() else {
                 continue;
             };
-            if let Some(why) = expected.iter().find_map(skip_reason) {
-                *tally.skipped.entry(why).or_default() += 1;
+            if let Some(why) = skip_reason(expected) {
+                *t.skipped.entry(why).or_default() += 1;
                 continue;
             }
-            tally.run += 1;
+            t.run += 1;
             let mut want_errs = BTreeMap::new();
-            let want: Vec<Json> = expected
-                .iter()
-                .filter_map(|e| clean(e, &mut want_errs))
-                .collect();
+            let want = clean(expected, &mut want_errs).unwrap_or(Json::Null);
             let got = catch_unwind(AssertUnwindSafe(|| {
-                let p = parse_component_value_list(input);
-                let mut errs: BTreeMap<String, usize> = BTreeMap::new();
-                for e in &p.errors {
-                    if e.starts_with("eof-in-string") || e.starts_with("eof-in-url") {
-                        *errs.entry(e.to_string()).or_default() += 1;
-                    }
-                }
-                let vals: Vec<Json> = p.values.iter().map(value).collect();
-                let vals: Vec<Json> = vals
-                    .iter()
-                    .filter_map(|v| clean(v, &mut BTreeMap::new()))
-                    .collect();
-                (vals, errs)
+                let (j, errs) = actual(mode, input);
+                (clean(&j, &mut BTreeMap::new()).unwrap_or(Json::Null), errs)
             }));
             let ok = matches!(&got, Ok((v, e)) if *v == want && *e == want_errs);
             if ok {
-                tally.pass += 1;
+                t.pass += 1;
             } else if verbose {
                 println!("FAIL {name} #{n}: {input:?}");
                 println!("  want {want:?} {want_errs:?}");
@@ -265,23 +373,33 @@ fn main() {
                 }
             }
         }
-        println!("{name}: run {}, pass {}", tally.run, tally.pass);
+        println!(
+            "{name}: run {}, pass {}, skipped {}",
+            t.run,
+            t.pass,
+            t.skipped.values().sum::<usize>()
+        );
+        total.run += t.run;
+        total.pass += t.pass;
+        for (k, v) in t.skipped {
+            *total.skipped.entry(k).or_default() += v;
+        }
     }
-    for (why, n) in &tally.skipped {
+    for (why, n) in &total.skipped {
         println!("skipped {n}: {why}");
     }
-    let fail = tally.run - tally.pass;
+    let fail = total.run - total.pass;
     println!(
         "TOTAL run {}: pass {}, fail {}; skipped {}",
-        tally.run,
-        tally.pass,
+        total.run,
+        total.pass,
         fail,
-        tally.skipped.values().sum::<usize>()
+        total.skipped.values().sum::<usize>()
     );
-    if tally.run > 0 {
+    if total.run > 0 {
         println!(
             "pass rate {:.1}%",
-            100.0 * tally.pass as f64 / tally.run as f64
+            100.0 * total.pass as f64 / total.run as f64
         );
     }
 }

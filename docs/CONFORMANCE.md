@@ -85,25 +85,30 @@ The 29 failures, all known and understood:
 | `<?` handling: current vectors expect no comment token for `<?x`; Rustium emits a bogus comment (same open question as processing-instructions.dat above) | 25 |
 | NUL in the data state is dropped instead of emitted as a character (documented deviation; the tree builder would have to ignore it per mode) | 4 |
 
-## CSS tokenizer and component values
+## CSS tokenizer, component values, rules and declarations
 
-`crates/rustium-css` implements the CSS Syntax Module Level 3 tokenizer plus grouping into
-component values (blocks and functions, built with an explicit stack). It is run against
-`component_value_list.json` from <https://github.com/SimonSapin/css-parsing-tests>
-(not vendored) with `tools/css-runner`:
+`crates/rustium-css` implements the CSS Syntax Module Level 3 tokenizer, grouping into
+component values (blocks and functions, built with an explicit stack), and a generic parser
+for declaration lists, rule lists, stylesheets and single items (preludes, values and blocks
+stay unparsed). It is run against seven files of
+<https://github.com/SimonSapin/css-parsing-tests> (not vendored) with `tools/css-runner`:
 
-**38 of 38 run pass (100%); 12 skipped** of 50. Other files in that suite (declarations,
-rules, stylesheets, An+B, colors) are not run, because there is no parser for them yet.
+**123 of 123 run pass (100%); 13 skipped.** Files run: `component_value_list`,
+`one_component_value`, `declaration_list`, `one_declaration`, `rule_list`, `stylesheet`,
+`one_rule`. Not run: `blocks_contents` (nested rules; not implemented), `stylesheet_bytes`
+(needs encoding detection), `An+B`, and the color files (no parser for them yet).
 
 Skipped, on purpose, and counted:
 - 9 vectors expecting `unicode-range` tokens and 2 expecting `~=`-style match tokens: both
   were removed from the spec, so the current tokenizer does not produce them.
-- 1 vector expecting `["error", ")"]` entries for mismatched closers (this layer keeps a
+- 2 vectors expecting `["error", ")"]`-style entries for mismatched closers (this layer keeps a
   mismatched closer as a plain token and reports no error for it).
 
 Comparison limits: numbers are compared by value and integer/number type only (the tokenizer
-keeps no source text), percentages by value only, and of the parse errors only `eof-in-string`
-and `eof-in-url` are compared as counts. The run found one real bug (a lone `\` at end of
-input must be a valid escape yielding U+FFFD), now fixed with a regression test. This is a
-measurement on one file of one suite, not a compliance claim. Other evidence: hand-written
-tests, a seeded fuzz test, linear-time checks, and a 200,000-deep nesting test.
+keeps no source text), percentages by value only, and of the tokenizer's parse errors only
+`eof-in-string` and `eof-in-url` are compared (as counts, component lists only). The runner
+was checked to be able to fail: breaking the `!important` check made 3 vectors fail. The runs
+found one real bug (a lone `\` at end of input must be a valid escape yielding U+FFFD), fixed
+with a regression test. This is a measurement on parts of one suite, not a compliance claim.
+Other evidence: hand-written tests, seeded fuzz tests, linear-time checks, and 100,000-deep
+nesting tests for parsing and dropping.

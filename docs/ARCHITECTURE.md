@@ -48,7 +48,7 @@ painting; style knows nothing about layout.
 
 | Crate | Phase | Responsibility |
 |-------|-------|----------------|
-| `rustium-css` | 2 | CSS tokenizer and component values (exist, `crates/rustium-css`), rule/declaration parser, selectors, specificity, values (not started) |
+| `rustium-css` | 2 | CSS tokenizer, component values and generic rule/declaration parser (exist, `crates/rustium-css`), selectors, specificity, values (not started) |
 | `rustium-style` | 2 | Selector matching, cascade, inheritance, computed styles, invalidation |
 | `rustium-fonts` | 3-4 | Font loading, shaping, metrics |
 | `rustium-layout` | 3 | Box tree, block/inline/text layout, geometry |
@@ -118,7 +118,7 @@ Each is reported at runtime as an `Unsupported` diagnostic where practical.
 - NUL in data state is dropped (the spec emits it and the tree builder ignores it; the visible result is the same).
 - Serializer escapes all text, including inside `<script>`/`<style>`; it is a debug aid, not the spec's fragment serialization algorithm.
 - DOM events, live collections, namespaces, shadow DOM, node reclamation: not implemented.
-- Measured against the WPT html5lib tree-construction vectors: 1430 of 1891 run pass (75.6%), 67 skipped; the html5lib tokenizer vectors pass 6951 of 6980 run (99.6%), 66 skipped. This is a measurement, not a compliance claim; see `docs/CONFORMANCE.md` for the failing areas. Correctness evidence also includes 166 hand-written tests and a seeded fuzz test that checks tree invariants.
+- Measured against the WPT html5lib tree-construction vectors: 1430 of 1891 run pass (75.6%), 67 skipped; the html5lib tokenizer vectors pass 6951 of 6980 run (99.6%), 66 skipped. This is a measurement, not a compliance claim; see `docs/CONFORMANCE.md` for the failing areas. Correctness evidence also includes 173 hand-written tests and a seeded fuzz test that checks tree invariants.
 
 ## 8. Testing strategy
 
