@@ -11,6 +11,8 @@ Status: early groundwork. Read the limits first; they matter more than the featu
 | No local DNS | `socks5::handshake` | Host names are always sent to the proxy as names (never resolved here); only IP literals use address types. |
 | Fail closed | `socks5::connect` | Any proxy error is an error. There is no direct-connection fallback. A non-loopback proxy is refused unless `allow_remote_proxy` is set. |
 | `.onion` detection | `socks5::is_onion_host` | Helper only. Nothing routes by it yet, because there is no resolver or loader. |
+| Strict JSON parser | `crates/rustium-json` | Implemented (RFC 8259 grammar, depth limit 128, rejects lone surrogates). 7 tests, plus a one-off differential run against Python's `json` on 25,000 generated inputs with 0 accept/reject disagreements (not a permanent test). |
+| Extension manifest reader and Tor-mode checks | `crates/rustium-extensions` | Reads `manifest.json` (MV2 and MV3), validates required fields and match patterns, reports recognized-but-unsupported and unknown keys, and classifies permissions against the Tor-mode rules (refuse `proxy`, `dns`, `nativeMessaging`; warn on broad access). 10 tests. **No extension can run**: `Report::runnable` is always false. Key and permission lists are from memory, not a complete reference. |
 | Fingerprint policy | `crates/rustium-privacy` | A policy struct (`off()`, `strict()`), plus pure functions for letterboxing, timer coarsening and request-header normalization (6 tests). |
 | Enforcement table | `rustium_privacy::enforcement_status()` | Lists every policy item. **Nothing is enforced end to end today**: the engine has no networking, JavaScript, canvas, font or layout stage to call these from. |
 
@@ -21,7 +23,7 @@ Status: early groundwork. Read the limits first; they matter more than the featu
 - Tor control port, bridges, pluggable transports, "new identity", circuit display.
 - Enforcement of canvas, WebRTC, fonts, time zone and hardware-concurrency items (they need a JS engine and renderer first).
 - Tor's SOCKS RESOLVE extensions.
-- Any extension support (below).
+- Any extension runtime (below): only the manifest reader and policy checks exist.
 
 ## Limits you should not paper over
 
@@ -34,7 +36,7 @@ Status: early groundwork. Read the limits first; they matter more than the featu
 Goal: let a user run Firefox (WebExtensions) add-ons while Tor mode is on. What that takes, and what is true now:
 
 - **Today: nothing runs.** Extensions need a JavaScript engine (Phase 7), the `browser.*`/`chrome.*` APIs, a content-script injector, a background page or service worker, and a permission UI. None exist. Nothing here should be described as "Firefox extension support" until an extension actually loads and runs in a test.
-- **First buildable piece:** a `manifest.json` reader/validator (manifest v2 and v3) that reports every key and permission it does not support, instead of ignoring them. It needs a JSON parser in a library crate (the current one lives in `tools/shared` and is a test-runner helper). This is the next step for this area.
+- **Built so far:** the `manifest.json` reader/validator (manifest v2 and v3) in `rustium-extensions`, which reports every key it does not support instead of ignoring it, and the Tor-mode permission checks below. Next: an extension install/enable store with the per-extension permission grants, then the runtime once the JS engine exists.
 - **Compatibility limits to expect:** extensions that depend on Gecko-specific behavior, legacy XUL/XPCOM add-ons, native messaging, and some `webRequest` or `proxy` API uses will not work or must be refused.
 - **Rules for extensions in Tor mode (design, not implemented):**
   1. Extension network requests use the same single network path as pages; the `proxy` API and any extension-opened sockets cannot bypass it.

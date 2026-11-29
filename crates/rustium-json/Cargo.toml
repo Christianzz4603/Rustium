@@ -1,0 +1,11 @@
+[package]
+name = "rustium-json"
+description = "Strict JSON (RFC 8259) parser for the Rustium engine"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

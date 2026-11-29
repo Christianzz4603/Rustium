@@ -50,12 +50,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustium-extensions"
+version = "0.1.0"
+dependencies = [
+ "rustium-json",
+]
+
+[[package]]
 name = "rustium-html"
 version = "0.1.0"
 dependencies = [
  "rustium-common",
  "rustium-dom",
 ]
+
+[[package]]
+name = "rustium-json"
+version = "0.1.0"
 
 [[package]]
 name = "rustium-net"

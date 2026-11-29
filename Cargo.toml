@@ -7,6 +7,8 @@ members = [
     "crates/rustium-core",
     "benchmarks/parse-bench",
     "crates/rustium-css",
+    "crates/rustium-extensions",
+    "crates/rustium-json",
     "crates/rustium-net",
     "crates/rustium-privacy",
     "tools/html5lib-runner",
