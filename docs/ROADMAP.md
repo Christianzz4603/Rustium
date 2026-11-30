@@ -9,7 +9,7 @@ Done:
 - [x] `rustium-common`, `rustium-dom`, `rustium-html`, `rustium-core`
 - [x] Tokenizer, character references (subset), tree builder, adoption agency
 - [x] Fragment parsing, parse diagnostics, depth and formatting-list limits
-- [x] 197 tests including seeded fuzzing
+- [x] 208 tests including seeded fuzzing
 - [x] html5lib tree-construction runner (`tools/html5lib-runner`); 75.6% of 1891 vectors pass (see CONFORMANCE.md)
 - [x] Table insertion modes with foster parenting; in head noscript; script-data escape states; frameset modes; DOCTYPE identifiers and quirks mode; full named character reference table
 
@@ -54,7 +54,7 @@ Remaining before Phase 1 is closed:
 - Done early: SOCKS5 client with Tor-style stream isolation in `rustium-net`, and the fingerprint policy crate `rustium-privacy` (see docs/PRIVACY.md for what is and is not enforced)
 - Next for Tor: HTTP over the SOCKS stream, one pinned network path, `.onion` routing, enforcement of the privacy policy items, then the WebExtensions manifest validator
 
-- URL parsing (WHATWG), HTTP/1.1 and HTTP/2, TLS via rustls, redirects, compression, cache, connection reuse, timeouts and size limits
+- URL parsing (WHATWG), HTTP/2, TLS via rustls (HTTP/1.1 message parsing and framing exists in `rustium-http`; sockets, redirects and connection reuse do not), redirects, compression, cache, connection reuse, timeouts and size limits
 - Resource loader that never blocks rendering
 - Decide D5 (isolation model) and D7 (async runtime) before starting
 - Cookies, same-origin groundwork, `rustium-storage`

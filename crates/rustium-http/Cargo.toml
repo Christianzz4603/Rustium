@@ -1,0 +1,11 @@
+[package]
+name = "rustium-http"
+description = "HTTP/1.1 message layer (request writer, response parser, body framing) for the Rustium engine; no sockets, no TLS"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

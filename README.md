@@ -58,6 +58,7 @@ The engine currently has no third-party dependencies.
 | `crates/rustium-core` | Public facade for embedders (API unstable) |
 | `crates/rustium-net` | SOCKS5 client for Tor (no HTTP yet) |
 | `crates/rustium-json` | Strict JSON parser |
+| `crates/rustium-http` | HTTP/1.1 message layer: request writer, response parser, body framing (no sockets, no TLS) |
 | `crates/rustium-extensions` | WebExtensions manifest reader and Tor-mode checks (no extension runtime) |
 | `crates/rustium-privacy` | Fingerprint-reduction policy (mostly not enforced yet; see docs/PRIVACY.md) |
 | `tools/html5lib-runner` | Runs html5lib tree-construction vectors and reports pass rates |

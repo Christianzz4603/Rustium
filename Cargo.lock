@@ -65,6 +65,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustium-http"
+version = "0.1.0"
+
+[[package]]
 name = "rustium-json"
 version = "0.1.0"
 

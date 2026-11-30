@@ -42,6 +42,7 @@ painting; style knows nothing about layout.
 | `rustium-html` | Tokenizer, character references, tree builder, document and fragment parsing | common, dom |
 | `rustium-net` | SOCKS5 client with Tor-style stream isolation; no HTTP, TLS or resolver yet | none |
 | `rustium-json` | Strict JSON (RFC 8259) parser with a depth limit | none |
+| `rustium-http` | HTTP/1.1 request writer, response head parser, body framing and chunked decoding; bytes only, no sockets, TLS, redirects, cache or compression | none |
 | `rustium-extensions` | WebExtensions manifest reader, Tor-mode policy checks and enable/grant store; no runtime | json |
 | `rustium-privacy` | Fingerprint-reduction policy and pure helper functions; see `docs/PRIVACY.md` | none |
 | `rustium-core` | Facade for embedders (`Document::parse`); re-exports subsystem crates | common, dom, html |
@@ -120,7 +121,7 @@ Each is reported at runtime as an `Unsupported` diagnostic where practical.
 - NUL in data state is dropped (the spec emits it and the tree builder ignores it; the visible result is the same).
 - Serializer escapes all text, including inside `<script>`/`<style>`; it is a debug aid, not the spec's fragment serialization algorithm.
 - DOM events, live collections, namespaces, shadow DOM, node reclamation: not implemented.
-- Measured against the WPT html5lib tree-construction vectors: 1430 of 1891 run pass (75.6%), 67 skipped; the html5lib tokenizer vectors pass 6951 of 6980 run (99.6%), 66 skipped. This is a measurement, not a compliance claim; see `docs/CONFORMANCE.md` for the failing areas. Correctness evidence also includes 197 hand-written tests and a seeded fuzz test that checks tree invariants.
+- Measured against the WPT html5lib tree-construction vectors: 1430 of 1891 run pass (75.6%), 67 skipped; the html5lib tokenizer vectors pass 6951 of 6980 run (99.6%), 66 skipped. This is a measurement, not a compliance claim; see `docs/CONFORMANCE.md` for the failing areas. Correctness evidence also includes 208 hand-written tests and a seeded fuzz test that checks tree invariants.
 
 ## 8. Testing strategy
 

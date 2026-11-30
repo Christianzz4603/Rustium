@@ -8,6 +8,7 @@ members = [
     "benchmarks/parse-bench",
     "crates/rustium-css",
     "crates/rustium-extensions",
+    "crates/rustium-http",
     "crates/rustium-json",
     "crates/rustium-net",
     "crates/rustium-privacy",
