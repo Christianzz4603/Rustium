@@ -80,6 +80,19 @@ count on one workload, not a throughput claim and not a comparison with any othe
 Biggest remaining costs: malloc/free (about 20%), per-token `String` allocation, and text
 node creation.
 
+## Wall-clock check (2026-12-01)
+
+`cargo run --release -p parse-bench` on this workspace's build machine: about 45-49 MB/s
+on the 3 KB to 344 KB documents and about 38 MB/s on the 1.7 MB one (one machine, one
+run, noisy). Callgrind on the 33 KB document showed 244,648 allocations for 20 parses
+(about 2.6 per DOM node) with malloc and free near 28% of instructions, which matches the
+list above. Switching `lto` from "thin" to "fat" gave about 8% on the mid-size documents
+and nothing clear on the largest, so it was not adopted. The real fix is zero-copy tokens
+(borrowed names and values instead of owned `String`s), which is on the hard list and is
+the next step for parser speed. No claim is made about speed relative to any other engine.
+Tabs, downloads and page loading cannot be measured yet because there is no loader,
+network stack or tab model.
+
 ## Not measured yet
 
 Peak memory, startup of a full engine, CSS parsing, style, layout, paint,
