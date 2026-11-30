@@ -13,10 +13,12 @@
 
 mod manifest;
 mod match_pattern;
+mod store;
 mod tor;
 
 pub use manifest::{
     parse_manifest, Background, Diagnostic, Manifest, Report, Severity, NO_RUNTIME_REASON,
 };
 pub use match_pattern::{is_all_sites_pattern, is_valid_match_pattern};
+pub use store::{Mode, Store, StoreError};
 pub use tor::{tor_findings, tor_mode_allows, TorFinding, TorLevel, TOR_MODE_NOTE};
