@@ -1,0 +1,15 @@
+[package]
+name = "url-runner"
+description = "Runs web-platform-tests urltestdata.json against rustium-url and reports pass rates"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+rustium-url = { path = "../../crates/rustium-url" }
+rustium-json = { path = "../../crates/rustium-json" }
+
+[lints]
+workspace = true

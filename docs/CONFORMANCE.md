@@ -112,3 +112,23 @@ found one real bug (a lone `\` at end of input must be a valid escape yielding U
 with a regression test. This is a measurement on parts of one suite, not a compliance claim.
 Other evidence: hand-written tests, seeded fuzz tests, linear-time checks, and 100,000-deep
 nesting tests for parsing and dropping.
+
+## URL parser (WHATWG URL)
+
+Measured with `tools/url-runner` against web-platform-tests `url/resources/urltestdata.json`
+(904 entries; the vectors are not vendored):
+
+- **872 of 872 run vectors pass (100%), 32 skipped.** All 32 skipped vectors need IDNA
+  (non-ASCII domains, fullwidth digits, soft hyphens, percent-encoded non-ASCII in hosts):
+  `rustium-url` returns `UrlError::Unsupported` for them instead of guessing, and the runner
+  counts them as skipped (`-v` lists them).
+- Compared per vector: href, protocol, username, password, host, hostname, port, pathname,
+  search, hash and origin.
+- The first run failed 239 vectors because of one bug in how the end-of-input pointer was
+  handled after the authority state; fixed. A second run found the opaque-path space rule
+  (a space before `?` or `#` becomes `%20`) and `blob:` origins; both fixed.
+- Not covered: `setters_tests.json` (there are no setters), `toascii.json` and the IDNA
+  tests (no IDNA), `percent-encoding.json` (query encodings other than UTF-8), and
+  `urltestdata-javascript-only.json`. This is a measurement on one suite, not a compliance
+  claim. Other evidence: 7 hand-written tests including 20,000 seeded fuzz inputs checking
+  that a serialization re-parses to itself, and a 100,000-segment `..` path.

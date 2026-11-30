@@ -10,11 +10,13 @@ members = [
     "crates/rustium-extensions",
     "crates/rustium-http",
     "crates/rustium-json",
+    "crates/rustium-url",
     "crates/rustium-net",
     "crates/rustium-privacy",
     "tools/html5lib-runner",
     "tools/tokenizer-runner",
     "tools/css-runner",
+    "tools/url-runner",
 ]
 
 [workspace.package]
