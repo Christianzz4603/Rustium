@@ -1,0 +1,16 @@
+[package]
+name = "rustium-loader"
+description = "HTTP/1.1 resource loader for the Rustium engine: direct or through Tor (SOCKS5), redirects, size limits; no TLS yet"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+rustium-http = { path = "../rustium-http" }
+rustium-net = { path = "../rustium-net" }
+rustium-url = { path = "../rustium-url" }
+
+[lints]
+workspace = true

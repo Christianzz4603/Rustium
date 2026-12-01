@@ -10,7 +10,7 @@ Status: early groundwork. Read the limits first; they matter more than the featu
 | Stream isolation | `Credentials::isolated(session, group)` | Different `(session, group)` pairs give different SOCKS credentials, which Tor's default `IsolateSOCKSAuth` puts on separate circuits. The embedder picks the group (for example the top-level site). Not verified against real Tor. |
 | No local DNS | `socks5::handshake` | Host names are always sent to the proxy as names (never resolved here); only IP literals use address types. |
 | Fail closed | `socks5::connect` | Any proxy error is an error. There is no direct-connection fallback. A non-loopback proxy is refused unless `allow_remote_proxy` is set. |
-| `.onion` detection | `socks5::is_onion_host` | Helper only. Nothing routes by it yet, because there is no resolver or loader. |
+| `.onion` detection | `socks5::is_onion_host` | The loader refuses `.onion` names in direct mode and sends them to the proxy in Tor mode. Nothing else routes by it. |
 | Strict JSON parser | `crates/rustium-json` | Implemented (RFC 8259 grammar, depth limit 128, rejects lone surrogates). 7 tests, plus a one-off differential run against Python's `json` on 25,000 generated inputs with 0 accept/reject disagreements (not a permanent test). |
 | Extension manifest reader and Tor-mode checks | `crates/rustium-extensions` | Reads `manifest.json` (MV2 and MV3), validates required fields and match patterns, reports recognized-but-unsupported and unknown keys, classifies permissions against the Tor-mode rules (refuse `proxy`, `dns`, `nativeMessaging`; warn on broad access), and has an in-memory install/enable/grant store (extensions start disabled; entering Tor mode disables all and clears optional grants; Tor-mode enabling needs the user to acknowledge each warning; optional permissions can only be granted if the manifest lists them, and `proxy`/`dns`/`nativeMessaging` are refused in Tor mode). 17 tests. The store is policy only and is not persisted to disk. **No extension can run**: `Report::runnable` is always false. Key and permission lists are from memory, not a complete reference. |
 | Fingerprint policy | `crates/rustium-privacy` | A policy struct (`off()`, `strict()`), plus pure functions for letterboxing, timer coarsening and request-header normalization (6 tests). |
@@ -18,7 +18,7 @@ Status: early groundwork. Read the limits first; they matter more than the featu
 
 ## What does not exist
 
-- HTTP, TLS, URL parsing, a resource loader: the SOCKS client has nothing above it yet.
+- TLS (so no `https://`, and Tor mode cannot load HTTPS sites yet), cookies, cache, and a guarantee that no other component bypasses the loader. `rustium-url`, `rustium-http` and `rustium-loader` exist, but the loader has only been tested against loopback fake servers and a fake SOCKS proxy, never a real Tor daemon.
 - Tor itself. Rustium would talk to a Tor daemon's SOCKS port (default 127.0.0.1:9050; Tor Browser's bundled tor uses 9150). Embedding a Tor implementation (for example Arti, the Rust one) is an open decision, D10 below; it would be a large third-party dependency and has not been evaluated.
 - Tor control port, bridges, pluggable transports, "new identity", circuit display.
 - Enforcement of canvas, WebRTC, fonts, time zone and hardware-concurrency items (they need a JS engine and renderer first).

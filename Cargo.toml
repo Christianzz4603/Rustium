@@ -10,6 +10,7 @@ members = [
     "crates/rustium-extensions",
     "crates/rustium-http",
     "crates/rustium-json",
+    "crates/rustium-loader",
     "crates/rustium-url",
     "crates/rustium-net",
     "crates/rustium-privacy",

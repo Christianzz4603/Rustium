@@ -73,6 +73,15 @@ name = "rustium-json"
 version = "0.1.0"
 
 [[package]]
+name = "rustium-loader"
+version = "0.1.0"
+dependencies = [
+ "rustium-http",
+ "rustium-net",
+ "rustium-url",
+]
+
+[[package]]
 name = "rustium-net"
 version = "0.1.0"
 
